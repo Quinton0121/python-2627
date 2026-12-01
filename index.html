@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day One with Python · Form 1 · Lesson 01</title>
+<meta name="description" content="First day into Python for Form 1: what a program is, what Python is, where it is used, and your first lines of code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFD43B'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='17' font-weight='bold' text-anchor='middle' fill='%2316222B'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+<style>
+/* ═══════════════ tokens ═══════════════ */
+:root{
+  --ink:#16222b;
+  --ink-2:#1f2f3b;
+  --ink-3:#2b4050;
+  --paper:#f4f2ed;
+  --paper-2:#e9e5dc;
+  --line:#c9c2b4;
+  --line-dark:#33485a;
+  --blue:#2f6f9f;
+  --blue-hi:#5aa2d6;
+  --yellow:#ffd43b;
+  --yellow-dim:#d9ae1c;
+  --rust:#b23a18;
+  --sage:#4d6b58;
+  --muted:#6d7a83;
+
+  --display:"Bricolage Grotesque","Helvetica Neue",Helvetica,sans-serif;
+  --text:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+
+  --pad-x:clamp(2rem,5.2vw,6.5rem);
+  --pad-y:clamp(1.6rem,4vh,3.2rem);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* scale the whole deck off both width and height so nothing spills off a projector */
+html{font-size:clamp(12.5px,min(.72vw + .42vh,17.5px));}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--text);
+  background:var(--ink);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+.skip{position:absolute;left:-9999px;top:0;background:var(--yellow);color:var(--ink);padding:.6rem 1rem;z-index:99}
+.skip:focus{left:1rem;top:1rem}
+em{font-style:italic}
+strong{font-weight:600}
+
+/* ═══════════════ deck + slides ═══════════════ */
+.deck{position:relative;height:100vh;height:100svh;width:100%}
+.slide{
+  position:absolute;inset:0;
+  padding:var(--pad-y) var(--pad-x) calc(var(--pad-y) + 3.2rem);
+  display:grid;align-content:start;gap:1.6rem;
+  opacity:0;visibility:hidden;transform:translateY(1.2rem);
+  transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s;
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;
+}
+.slide::-webkit-scrollbar{display:none}
+.slide.is-active{opacity:1;visibility:visible;transform:none;transition:opacity .55s var(--ease),transform .55s var(--ease);z-index:2}
+.slide--ink{background:var(--ink);color:var(--paper)}
+.slide--paper{
+  background:
+    radial-gradient(circle at 88% 6%,rgba(47,111,159,.07),transparent 42%),
+    linear-gradient(180deg,var(--paper) 0%,#efece5 100%);
+  color:var(--ink);
+}
+/* faint paper grain, keeps flat fills from looking synthetic */
+.slide--paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background-image:repeating-linear-gradient(90deg,rgba(22,34,43,.035) 0 1px,transparent 1px 4px);
+  background-size:4px 100%;
+}
+.slide--centre{align-content:center;justify-items:start;text-align:left}
+.slide>*{position:relative;z-index:1}
+
+/* ═══════════════ type ═══════════════ */
+.slide__head{display:grid;grid-template-columns:auto 1fr;gap:0 1.6rem;align-items:start;border-bottom:1px solid var(--line);padding-bottom:1.1rem}
+.slide--ink .slide__head{border-color:var(--line-dark)}
+.idx{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;
+  writing-mode:vertical-rl;text-orientation:mixed;
+  padding-top:.35rem;color:var(--muted);
+}
+.slide--ink .idx{color:#7f93a1}
+h2{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(1.9rem,3.5vw,3.4rem);line-height:.98;letter-spacing:-.025em;
+  text-wrap:balance;
+}
+h3{font-family:var(--display);font-weight:600;font-size:1.22rem;line-height:1.16;letter-spacing:-.01em}
+h4{font-family:var(--display);font-weight:600;font-size:1rem;letter-spacing:-.005em}
+.br{display:block}
+.u{color:var(--blue)}
+.slide--ink .u{color:var(--yellow)}
+.eyebrow{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--blue);
+}
+.eyebrow--light{color:var(--yellow)}
+.label{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.label--light{color:#8ea6b6}
+.lede{font-size:1.22rem;line-height:1.5;max-width:34ch;color:var(--paper-2)}
+.body{font-size:1rem;line-height:1.62;max-width:60ch;color:#2c3a44}
+.body--centre{margin-inline:auto}
+.slide--ink .body{color:#c3d2dc}
+.body-lg{font-size:1.16rem;line-height:1.5;max-width:56ch;margin-bottom:.85rem}
+.body-lg strong{box-shadow:inset 0 -.5em 0 rgba(255,212,59,.5)}
+.muted{color:var(--muted)}
+.muted-light{color:#b6c7d2;line-height:1.55}
+.foot-note{font-size:.86rem;line-height:1.5;color:var(--muted);border-left:2px solid var(--yellow-dim);padding-left:.75rem;max-width:36ch}
+.foot-line{margin-top:auto;font-size:.9rem;color:var(--muted)}
+code{font-family:var(--mono)}
+code.inline{font-size:.88em;background:rgba(47,111,159,.12);padding:.08em .34em;border-radius:2px;color:var(--ink-3)}
+.slide--ink code.inline{background:rgba(255,255,255,.1);color:var(--yellow)}
+
+/* ═══════════════ chips / tags ═══════════════ */
+.chip{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:lowercase;
+  border:1px solid rgba(244,242,237,.28);padding:.3rem .6rem;color:#c8d6df;
+}
+.chip--yellow{background:var(--yellow);color:var(--ink);border-color:var(--yellow);font-weight:500}
+
+/* ═══════════════ cover ═══════════════ */
+.cover{align-content:center;gap:0}
+.cover__grid{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(2rem,5vw,5rem);align-items:center;width:100%;
+}
+.cover__title{margin:1.1rem 0 1.4rem;display:grid;gap:.2rem}
+.cover__kicker{
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:#93a9b8;
+}
+.cover__word{
+  font-family:var(--display);font-weight:800;letter-spacing:-.045em;line-height:.82;
+  font-size:clamp(4rem,11vw,9.5rem);
+  color:var(--yellow);
+}
+.cover__word::after{content:"";display:inline-block;width:.14em;height:.14em;background:var(--paper);border-radius:50%;vertical-align:.28em;margin-left:.14em}
+.cover__meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem}
+
+.term{
+  border:1px solid var(--line-dark);background:#0e171e;
+  box-shadow:1.6rem 1.6rem 0 rgba(255,212,59,.12);
+}
+.term__bar{
+  display:flex;align-items:center;gap:.4rem;padding:.6rem .8rem;
+  border-bottom:1px solid var(--line-dark);background:#131f28;
+}
+.dot{width:.6rem;height:.6rem;border-radius:50%;display:inline-block}
+.dot--r{background:#e05c4a}.dot--y{background:#e6b23c}.dot--g{background:#57b06a}
+.term__name{font-family:var(--mono);font-size:.7rem;color:#7d94a3;margin-left:.5rem}
+.term__clock{font-family:var(--mono);font-size:.7rem;color:#7d94a3;margin-left:auto}
+.term__body{padding:1.3rem 1.2rem;font-family:var(--mono);font-size:1.02rem;line-height:1.85;color:#dfe9ef}
+.term__body .c{color:var(--yellow)}
+.term__body .o{color:#5f88a4}
+.term__body .s{color:#9ed2ff}
+.term__cap{padding:.75rem 1.2rem;border-top:1px solid var(--line-dark);font-size:.8rem;color:#88a0b0}
+.term__cap em{color:var(--yellow);font-style:normal}
+.caret{display:inline-block;width:.55em;height:1.05em;background:var(--yellow);vertical-align:-.15em;margin-left:.15em;animation:blink 1.15s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+.caret--lg{height:1em;width:.3em;background:var(--yellow)}
+
+.hint{
+  margin-top:3rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:#7f93a1;
+  display:flex;align-items:center;gap:.8rem;text-transform:uppercase;
+}
+.hint__dash{display:block;width:clamp(1rem,6vw,5rem);height:1px;background:#43596a}
+kbd{
+  font-family:var(--mono);font-size:.9em;border:1px solid #4a6172;border-bottom-width:2px;
+  padding:.1em .4em;border-radius:3px;color:var(--paper);background:#1d2c37;
+}
+
+/* ticker */
+.ticker{
+  position:absolute;left:0;right:0;bottom:0;overflow:hidden;
+  border-top:1px solid var(--line-dark);background:#0e171e;padding:.5rem 0;
+}
+.ticker__row{display:flex;gap:2.5rem;white-space:nowrap;width:max-content;animation:slide 42s linear infinite}
+.ticker__row span{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#63808f}
+.ticker__row span b{color:var(--yellow);font-weight:500}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ═══════════════ generic split ═══════════════ */
+.split{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,.58fr);gap:clamp(1.5rem,3.5vw,3.5rem);align-items:start;flex:1}
+.split--narrow{grid-template-columns:minmax(0,1fr) minmax(0,.62fr)}
+.split--wide-side{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.split__side{display:grid;gap:1.4rem}
+
+/* ═══════════════ code blocks ═══════════════ */
+.code{
+  font-family:var(--mono);font-size:.88rem;line-height:1.75;
+  background:var(--ink);color:#e3ecf2;padding:1.05rem 1.15rem;overflow-x:auto;
+  border-left:3px solid var(--yellow);
+}
+.slide--ink .code{background:#0e171e;border:1px solid var(--line-dark);border-left:3px solid var(--yellow)}
+.code--sm{font-size:.78rem;padding:.7rem .85rem}
+.code--big{font-size:1.7rem;padding:1.6rem 1.4rem;line-height:1.3}
+.code--xl{font-size:clamp(1rem,2.2vw,1.85rem);padding:1.9rem 1.6rem;line-height:1.5;background:#0e171e;border-left:0;border-top:1px solid var(--line-dark);border-bottom:1px solid var(--line-dark)}
+.code--dim{opacity:.62;font-size:.76rem}
+.code--out{background:#e6e1d5;color:var(--ink-3);border-left-color:var(--blue)}
+.code--inkbg{font-size:.95rem;line-height:1.8}
+.code .kw,.code .fn,.code .s,.code .nu,.code .c{color:inherit}
+.code .kw{color:var(--yellow)}
+.code .fn{color:var(--blue-hi)}
+.code .s{color:#b6e39a}
+.code .nu{color:#f6a35f}
+.code .c{color:#7f93a1;font-style:italic}
+
+/* ═══════════════ pull quote ═══════════════ */
+.pull{margin-top:2.2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.pull__q{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.2vw,2.6rem);line-height:1.02;letter-spacing:-.03em}
+.pull__a{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:.7rem}
+
+/* ═══════════════ recipe ═══════════════ */
+.recipe{border:1px solid var(--line);background:#fffdf7;padding:1.2rem 1.3rem}
+.recipe__h{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:.9rem}
+.recipe__l{list-style:none;counter-reset:r;display:grid;gap:.6rem}
+.recipe__l li{counter-increment:r;display:grid;grid-template-columns:1.6rem 1fr;gap:.5rem;font-size:.94rem;line-height:1.45}
+.recipe__l li::before{
+  content:counter(r,decimal-leading-zero);font-family:var(--mono);font-size:.7rem;color:var(--muted);
+  border:1px solid var(--line);width:1.5rem;height:1.5rem;display:grid;place-items:center;
+}
+.recipe__note{margin-top:1rem;padding-top:.9rem;border-top:1px dashed var(--line);font-size:.86rem;line-height:1.5;color:var(--muted)}
+.recipe__note em{color:var(--ink);font-style:normal;font-weight:600}
+
+/* ═══════════════ compare ═══════════════ */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:.6rem}
+.compare__label{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.compare__label--hi{color:var(--ink)}
+.compare__label--hi::before{content:"→ "}
+
+/* ═══════════════ facts ═══════════════ */
+.facts{list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.facts li{display:grid;grid-template-columns:5.2rem 1fr;gap:.9rem;padding:.85rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.facts__n{font-family:var(--display);font-weight:800;font-size:1.18rem;letter-spacing:-.02em;color:var(--blue)}
+.facts__t{font-size:.86rem;line-height:1.4;color:#41525d}
+
+/* ═══════════════ myth ═══════════════ */
+.name-myth{justify-items:center}
+.name-myth__h{font-family:var(--display);font-size:clamp(2.2rem,5.6vw,4.6rem);line-height:.95;letter-spacing:-.035em;text-align:center;margin:.8rem 0 1.6rem}
+.name-myth__h em{font-style:normal;color:var(--yellow)}
+.myth{display:grid;grid-template-columns:1fr 1.5fr;gap:1px;background:var(--line-dark);border:1px solid var(--line-dark);max-width:56rem;width:100%}
+.myth__col{padding:1.2rem 1.4rem;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;background:#101c24;font-size:.94rem;line-height:1.5;color:#c3d2dc}
+.myth__col--yes{background:#101c24}
+.myth__col--no{opacity:.55}
+.myth__mark{font-family:var(--mono);font-size:1.1rem}
+.myth__col--no .myth__mark{color:#e05c4a}
+.myth__col--yes .myth__mark{color:var(--yellow)}
+
+/* ═══════════════ image slots ═══════════════ */
+.shot{position:relative;border:1px solid var(--line);background:#eae6dc}
+.slide--ink .shot{border-color:var(--line-dark);background:#101c24}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.94) contrast(1.03)}
+.shot figcaption{
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  padding:.45rem .6rem;border-top:1px solid var(--line);display:flex;gap:.5rem;justify-content:space-between;
+}
+.slide--ink .shot figcaption{color:#88a0b0;border-color:var(--line-dark)}
+.shot--wide{aspect-ratio:16/5;width:min(100%,56rem);margin-top:1.5rem}
+.shot--portrait{aspect-ratio:4/5}
+.slot-file{color:var(--blue-hi)}
+.shot.is-missing img{display:none}
+.shot.is-missing{
+  aspect-ratio:16/5;border:1px dashed var(--line);
+  background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(47,111,159,.06) 8px 16px);
+  display:grid;place-content:center;text-align:center;gap:.3rem;padding:1rem;
+}
+.slide--ink .shot.is-missing{border-color:var(--line-dark);background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,212,59,.05) 8px 16px)}
+.shot.is-missing::before{
+  content:"drop image here";font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+}
+.shot.is-missing figcaption{border-top:0;justify-content:center}
+
+/* ═══════════════ anatomy ═══════════════ */
+.anatomy{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.anatomy__code .label{margin-bottom:.7rem;display:block}
+.tok{transition:color .25s,background .25s;border-radius:2px}
+.tok.is-lit{color:var(--yellow);background:rgba(255,212,59,.18)}
+.tok.str.is-lit{color:#b6e39a;background:rgba(182,227,154,.16)}
+.tok .fn{color:var(--blue-hi)}
+.anatomy__list{list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.anatomy__item{
+  display:grid;grid-template-columns:2rem 1fr;gap:1rem;padding:.85rem .4rem;border-bottom:1px solid var(--line);
+  cursor:default;transition:background .25s,padding-left .25s;
+}
+.anatomy__item:hover,.anatomy__item.is-on{background:rgba(255,212,59,.22);padding-left:.9rem}
+.anatomy__n{font-family:var(--mono);font-size:.72rem;color:var(--muted);padding-top:.15rem}
+.anatomy__item p{font-size:.88rem;line-height:1.5;color:#41525d;margin-top:.25rem}
+
+/* ═══════════════ boxes (variables) ═══════════════ */
+.boxes{display:grid;gap:.8rem}
+.box{border:1px solid var(--ink);display:grid;grid-template-columns:1fr 1.4fr;min-height:3.4rem;background:#fffdf7}
+.box__label{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;background:var(--ink);color:var(--yellow);display:grid;place-items:center;padding:.4rem}
+.box__val{display:grid;place-items:center;font-family:var(--mono);font-size:.95rem;color:var(--ink-3)}
+.box--ghost{border-style:dashed;border-color:var(--muted);opacity:.7}
+.box--ghost .box__label{background:var(--muted)}
+
+.callout{border:1px solid var(--line);padding:1.1rem 1.2rem;background:#fffdf7}
+.callout--ink{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.callout__h{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:.8rem}
+.callout--ink .callout__h{color:var(--yellow)}
+.ticklist{list-style:none;display:grid;gap:.5rem}
+.ticklist li{font-size:.85rem;line-height:1.45;padding-left:1.4rem;position:relative;color:#33424c}
+.callout--ink .ticklist li{color:#c3d2dc}
+.ticklist li.ok::before{content:"✓";position:absolute;left:0;color:var(--sage);font-family:var(--mono)}
+.ticklist li.no::before{content:"✕";position:absolute;left:0;color:var(--rust);font-family:var(--mono)}
+.numlist{list-style:none;counter-reset:n;display:grid;gap:.7rem}
+.numlist li{counter-increment:n;font-size:.86rem;line-height:1.5;color:#c3d2dc;display:grid;grid-template-columns:1.4rem 1fr;gap:.5rem}
+.numlist li::before{content:counter(n);font-family:var(--mono);font-size:.7rem;color:var(--yellow)}
+.numlist strong{color:var(--paper)}
+
+/* ═══════════════ types ═══════════════ */
+.types{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-dark);border-left:1px solid var(--line-dark)}
+.type{border-right:1px solid var(--line-dark);border-bottom:1px solid var(--line-dark);padding:1.1rem 1.15rem;display:grid;gap:.35rem}
+.type__key{font-family:var(--mono);font-size:.68rem;color:var(--blue-hi);letter-spacing:.1em}
+.type h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.type__eg{font-family:var(--mono);font-size:1.05rem;color:var(--yellow);margin:.2rem 0 .3rem}
+.type p{font-size:.84rem;line-height:1.45;color:#b6c7d2}
+.type:hover{background:#101c24}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:1.4rem;margin-top:.4rem;padding-top:1.2rem;border-top:1px dashed var(--line-dark)}
+.ask__q{font-family:var(--display);font-size:1.2rem;font-weight:600}
+.ask__q code{color:var(--yellow);font-size:.9em}
+.reveal{
+  font:inherit;cursor:pointer;border:1px solid var(--line-dark);background:transparent;color:#9fb6c4;
+  padding:.6rem 1.1rem;font-family:var(--mono);font-size:.8rem;letter-spacing:.05em;transition:all .3s;
+  text-align:left;max-width:52ch;
+}
+.reveal:hover{border-color:var(--yellow);color:var(--paper)}
+.reveal__back{display:none}
+.reveal.is-open{background:#101c24;color:#cfe0ea;border-color:var(--yellow)}
+.reveal.is-open .reveal__front{display:none}
+.reveal.is-open .reveal__back{display:block;line-height:1.55;font-family:var(--text);font-size:.92rem;letter-spacing:0}
+.reveal.is-open strong{color:var(--yellow)}
+.reveal.is-open code{color:var(--blue-hi)}
+
+/* ═══════════════ tagwall ═══════════════ */
+.tagwall{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch;margin:.4rem 0 1rem}
+.tag{
+  border:1px solid var(--line);background:#fffdf7;padding:.45rem .7rem;line-height:1.1;
+  font-family:var(--display);font-weight:600;font-size:.95rem;letter-spacing:-.01em;
+  display:inline-flex;flex-direction:column;gap:.1rem;transition:transform .25s var(--ease),background .25s;
+}
+.tag:hover{transform:translateY(-2px);background:var(--yellow)}
+.tag--lg{font-size:1.25rem;padding:.6rem .9rem}
+.tag--accent{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+.tag--accent:hover{background:var(--blue);color:var(--paper)}
+.tag__sub{font-family:var(--mono);font-weight:400;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.domain-list{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.domain{background:var(--paper);padding:.9rem 1rem;display:grid;grid-template-columns:1.6rem 1fr;gap:.4rem .7rem;align-items:baseline}
+.domain__n{font-family:var(--mono);font-size:.7rem;color:var(--blue)}
+.domain h4{grid-column:2}
+.domain p{grid-column:2;font-size:.83rem;line-height:1.45;color:#4a5a64}
+
+/* ═══════════════ stack ═══════════════ */
+.stack{display:grid;gap:1px;background:var(--line-dark);border:1px solid var(--line-dark)}
+.stack__item{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(1rem,3vw,2.5rem);
+  align-items:center;padding:1.15rem 1.3rem;background:#16222b;transition:background .3s;
+}
+.stack__item:hover{background:#101c24}
+.stack__txt h3{margin:.4rem 0 .5rem;font-size:1.35rem;font-weight:800;letter-spacing:-.025em}
+.stack__txt p{font-size:.88rem}
+.stack__item .code{margin:0}
+
+/* ═══════════════ errors ═══════════════ */
+.errlist{display:grid;gap:1.1rem;margin-top:.4rem}
+.err{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:.3rem 1.3rem;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.err:last-child{border-bottom:0}
+.err__msg{font-family:var(--mono);font-size:.78rem;color:var(--rust);line-height:1.4}
+.err__fix{grid-column:2;font-size:.86rem;color:#41525d;line-height:1.45}
+.err__fix::before{content:"fix — ";font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ═══════════════ demo ═══════════════ */
+.demo{justify-items:center}
+.demo__h{font-family:var(--display);font-size:clamp(2rem,5.2vw,4.2rem);line-height:.95;letter-spacing:-.035em;text-align:center;margin-bottom:1.8rem}
+.demo__steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-dark);border:1px solid var(--line-dark);max-width:64rem;width:100%}
+.demo__steps li{background:#16222b;padding:1.05rem 1.1rem;display:grid;gap:.4rem}
+.demo__steps li>span{font-family:var(--display);font-weight:600;font-size:1.02rem}
+.demo__steps li>span::before{content:counter(step) ". ";font-family:var(--mono);font-size:.7rem;color:var(--yellow)}
+.demo__steps{counter-reset:step}
+.demo__steps p{font-size:.83rem;line-height:1.5;color:#a8bcc9}
+.demo__note{margin-top:1.5rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow)}
+
+/* ═══════════════ tasks ═══════════════ */
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;align-items:start}
+.task{border-top:2px solid var(--ink);padding-top:1rem;display:grid;gap:.6rem}
+.task--stretch{border-top-color:var(--blue)}
+.task__level{font-family:var(--mono);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--blue)}
+.task h3{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.task p{font-size:.9rem;line-height:1.5;color:#3c4b55}
+.task__win{font-size:.82rem;color:var(--muted);border-left:2px solid var(--yellow-dim);padding-left:.6rem;margin-top:.2rem}
+.task__win::before{content:"✓ ";font-family:var(--mono);color:var(--sage)}
+
+/* ═══════════════ recap ═══════════════ */
+.slide--recap{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);grid-template-rows:auto 1fr;align-items:start}
+.slide--recap .slide__head{grid-column:1/-1}
+.recap{list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.recap li{display:grid;grid-template-columns:3.2rem 1fr;gap:1.1rem;padding:.95rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.recap__n{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.recap p{font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.3;letter-spacing:-.012em}
+.recap__next{background:var(--ink);color:var(--paper);padding:1.3rem 1.4rem;align-self:start}
+.recap__next h3{color:var(--yellow);font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;font-weight:400;margin-bottom:.8rem}
+.recap__next p{font-size:.92rem;line-height:1.55;color:#c3d2dc}
+.recap__hw{margin-top:1rem;padding-top:1rem;border-top:1px dashed #3d5567;font-size:.86rem!important}
+.recap__hw strong{color:var(--yellow)}
+
+/* ═══════════════ closing ═══════════════ */
+.closing{justify-items:center}
+.closing__mark{font-family:var(--mono);font-size:1.1rem;letter-spacing:.4em;color:var(--yellow);margin-bottom:1rem}
+.closing__h{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,7vw,5.6rem);line-height:.92;letter-spacing:-.045em;text-align:center}
+.closing .body{margin-top:1.4rem}
+.closing__refs{display:flex;gap:.7rem;margin-top:2.2rem;flex-wrap:wrap;justify-content:center}
+.ref{
+  font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;color:var(--paper);text-decoration:none;
+  border:1px solid var(--line-dark);padding:.6rem 1rem;transition:all .25s;
+}
+.ref:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+
+/* ═══════════════ chrome ═══════════════ */
+.chrome{
+  position:fixed;bottom:0;left:0;right:0;height:2.6rem;z-index:20;
+  display:flex;align-items:center;gap:.5rem;padding:0 var(--pad-x);
+  background:rgba(11,18,23,.86);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.08);
+  font-family:var(--mono);color:#a8bcc9;
+}
+.chrome__btn{
+  font:inherit;background:transparent;border:1px solid rgba(255,255,255,.14);color:inherit;
+  width:1.7rem;height:1.7rem;display:grid;place-items:center;cursor:pointer;transition:all .2s;
+}
+.chrome__btn--text{width:auto;padding:0 .6rem;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
+.chrome__btn:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.chrome__count{font-size:.72rem;letter-spacing:.1em}
+.chrome__count b{color:var(--yellow);font-weight:500}
+.chrome__title{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#5f7688;margin-left:1rem}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.08);z-index:21}
+.progress__bar{display:block;height:100%;width:0;background:var(--yellow);transition:width .45s var(--ease)}
+.dots{position:fixed;right:clamp(.6rem,1.6vw,1.4rem);top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:.35rem}
+.dots button{
+  width:.55rem;height:.55rem;border-radius:50%;border:0;cursor:pointer;padding:0;
+  background:rgba(255,255,255,.22);transition:all .25s;
+}
+.slide--paper.is-active ~ .dots button{background:rgba(22,34,43,.2)}
+.dots button.is-on{background:var(--yellow);transform:scale(1.5)}
+.dots button:hover{background:var(--blue-hi)}
+
+/* ═══════════════ notes overlay ═══════════════ */
+.notes{
+  position:fixed;top:0;right:0;bottom:0;width:min(26rem,86vw);z-index:30;
+  background:#0c1319;color:#c3d2dc;border-left:1px solid var(--yellow);
+  padding:1.6rem 1.5rem;overflow-y:auto;transform:translateX(100%);transition:transform .35s var(--ease);
+}
+.notes.is-open{transform:none}
+.notes__h{font-family:var(--mono);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--yellow);margin-bottom:.8rem}
+.notes__hint{font-size:.78rem;color:#6d8493;margin-bottom:1.4rem;line-height:1.5}
+.notes__body h4{font-family:var(--display);font-size:1.1rem;margin-bottom:.5rem;color:var(--paper)}
+.notes__body p,.notes__body li{font-size:.9rem;line-height:1.6;color:#a8bcc9}
+.notes__body ul{list-style:none;display:grid;gap:.55rem;margin-top:.4rem}
+.notes__body li::before{content:"— ";color:var(--yellow);font-family:var(--mono)}
+.notes__body .time{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;color:var(--blue-hi);display:block;margin-bottom:.5rem}
+
+/* ═══════════════ entrance choreography ═══════════════ */
+[data-rise]{opacity:0;transform:translateY(1.4rem)}
+.is-active [data-rise]{animation:rise .7s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  [data-rise]{opacity:1;transform:none;animation:none!important}
+  .ticker__row{animation:none}
+  .slide{transition-duration:.01s}
+}
+
+/* ═══════════════ small screens ═══════════════ */
+@media (max-width:900px){
+  .cover__grid,.split,.split--narrow,.split--wide-side,.anatomy,.compare,.tasks,.types,.demo__steps,.stack__item,.err,.recap__next{grid-template-columns:1fr}
+  .slide{overflow-y:auto;padding-bottom:4rem}
+  .types,.tasks,.demo__steps{border-left:0}
+  .dots{display:none}
+  .term{box-shadow:none}
+  .slide--recap{grid-template-columns:1fr}
+  .stack__item .code{margin-top:.6rem}
+}
+
+/* ═══════════════ print = handout ═══════════════ */
+@media print{
+  html{font-size:11pt}
+  body{overflow:visible;background:#fff}
+  .deck{height:auto}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;
+    min-height:96vh;border-bottom:1px solid #999;overflow:visible}
+  [data-rise]{opacity:1;transform:none;animation:none}
+  .chrome,.progress,.dots,.notes,.hint,.ticker{display:none!important}
+  .shot.is-missing{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#deck">Skip to slides</a>
+
+<div class="deck" id="deck">
+
+  <!-- ═══════ 01 cover ═══════ -->
+  <section class="slide slide--ink cover" data-title="Cover" data-time="0:00 – 2:00">
+    <div class="cover__grid">
+      <div>
+        <p class="eyebrow eyebrow--light" data-rise>Computer Science · Form 1 · Lesson 01 · 2026/27</p>
+        <h1 class="cover__title">
+          <span class="cover__kicker" data-rise>Day one with</span>
+          <span class="cover__word" data-rise>Python</span>
+        </h1>
+        <p class="lede" data-rise>You are not going to memorise code today. You are going to give a
+          computer an instruction — and watch it obey, out loud, in one line.</p>
+        <div class="cover__meta" data-rise>
+          <span class="chip chip--yellow">35 minutes</span>
+          <span class="chip">no experience needed</span>
+          <span class="chip">keyboards out, phones away</span>
+        </div>
+      </div>
+      <figure class="term" data-rise>
+        <div class="term__bar">
+          <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+          <span class="term__name">python3 — day_one.py</span>
+          <span class="term__clock" id="clock">--:--:--</span>
+        </div>
+        <pre class="term__body"><code><span class="c">$</span> python3 day_one.py
+<span class="o">&gt;&gt;&gt;</span> print(<span class="s">"Hello, Form 1!"</span>)
+Hello, Form 1!<span class="caret"></span></code></pre>
+        <figcaption class="term__cap">That prompt is a <em>REPL</em> — you type, Python answers immediately.</figcaption>
+      </figure>
+    </div>
+    <p class="hint" data-rise>Press <kbd>→</kbd> to begin <span class="hint__dash"></span> <kbd>F</kbd> full screen <span class="hint__dash"></span> <kbd>N</kbd> my notes</p>
+    <div class="ticker" aria-hidden="true"><div class="ticker__row" id="tickerRow"></div></div>
+  </section>
+
+  <!-- ═══════ 02 program = instructions ═══════ -->
+  <section class="slide slide--paper" data-title="What is a program" data-time="2:00 – 6:00">
+    <header class="slide__head">
+      <span class="idx">01</span>
+      <h2>Before the language,<span class="br"></span>the idea.</h2>
+    </header>
+    <div class="split split--narrow">
+      <div>
+        <p class="body-lg" data-rise>A <strong>program</strong> is a list of instructions written so
+          precisely that something with no common sense at all can follow it.</p>
+        <p class="body" data-rise>That is the whole trick. A computer is blindingly fast, perfectly
+          obedient, and completely literal. It will not guess what you meant. It does exactly what you
+          wrote — even when what you wrote is nonsense.</p>
+        <div class="pull" data-rise>
+          <p class="pull__q">Garbage in,<br>garbage out.</p>
+          <p class="pull__a">Nothing on this slide is the computer's fault. Yet.</p>
+        </div>
+      </div>
+      <aside class="split__side">
+        <div class="recipe" data-rise>
+          <h3 class="recipe__h">Do this out loud</h3>
+          <ol class="recipe__l">
+            <li>Walk to the whiteboard.</li>
+            <li>Write your name on it.</li>
+            <li>Walk back to your seat.</li>
+          </ol>
+          <p class="recipe__note">Send one student to follow it <em>exactly</em>. No “obviously you
+            meant the marker”. No “you didn't say to uncap it”. That is your computer — and that is
+            why programming languages exist.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════ 03 what is python ═══════ -->
+  <section class="slide slide--paper" data-title="What is Python" data-time="6:00 – 11:00">
+    <header class="slide__head">
+      <span class="idx">02</span>
+      <h2>So what <span class="u">is</span> Python?</h2>
+    </header>
+    <div class="split">
+      <div>
+        <p class="body-lg" data-rise>Python is a <strong>programming language</strong> — a written
+          language people use to tell a computer what to do. It first appeared in <strong>1991</strong>,
+          built by a Dutch programmer called <strong>Guido van Rossum</strong>, who wanted something he
+          could type fast and still read a year later.</p>
+        <p class="body" data-rise>He got his wish. Python reads close to English on purpose. Same job,
+          two languages:</p>
+        <div class="compare" data-rise>
+          <div>
+            <p class="compare__label">Java — 5 lines to say hello</p>
+            <pre class="code code--dim"><code>class Hello {
+  public static void main(String[] a) {
+    System.out.println("Hello");
+  }
+}</code></pre>
+          </div>
+          <div>
+            <p class="compare__label compare__label--hi">Python — one line</p>
+            <pre class="code code--big"><code>print(<span class="s">"Hello"</span>)</code></pre>
+          </div>
+        </div>
+      </div>
+      <aside class="split__side">
+        <figure class="shot shot--portrait" data-slot="guido.jpg">
+          <img src="assets/img/guido.jpg" alt="Guido van Rossum, creator of Python" loading="lazy">
+          <figcaption><span>Guido van Rossum</span><span class="slot-file">guido.jpg</span></figcaption>
+        </figure>
+        <ul class="facts" data-rise>
+          <li><span class="facts__n">1991</span><span class="facts__t">first public version, written as a Christmas holiday project</span></li>
+          <li><span class="facts__n">35 yrs</span><span class="facts__t">still growing — now the world's most-taught language</span></li>
+          <li><span class="facts__n">free</span><span class="facts__t">open source: anyone may read and change the code of Python itself</span></li>
+        </ul>
+        <p class="foot-note" data-rise>One person, one holiday, and 35 years later every secondary
+          school teaches it. You are not too late to Python. You are early to your own version.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════ 04 the name ═══════ -->
+  <section class="slide slide--ink slide--centre" data-title="Why the snake name?" data-time="11:00 – 13:00">
+    <p class="eyebrow eyebrow--light" data-rise>Quick myth-buster</p>
+    <h2 class="name-myth__h" data-rise>It is <em>not</em><br>named after a snake.</h2>
+    <div class="myth" data-rise>
+      <div class="myth__col myth__col--no">
+        <span class="myth__mark">✕</span>
+        <p>Reptile. Constrictor.<br><span class="muted">Scales, venom, zoo.</span></p>
+      </div>
+      <div class="myth__col">
+        <span class="myth__mark">✓</span>
+        <p><strong>Monty Python's Flying Circus</strong> — a British comedy show from the late 1960s
+          and 70s. Guido needed a name that was short, unique, and not already taken. He thought it
+          sounded “slightly mystical”.</p>
+      </div>
+    </div>
+    <p class="muted-light" data-rise style="max-width:60ch;text-align:center;margin-top:1.4rem">Because of that, Python docs are full of comedy references: spam, eggs, and the Knights
+      who say <em>Ni</em>. Programmers are like this. Get used to it.</p>
+    <figure class="shot shot--wide" data-slot="monty-python.jpg" data-rise>
+      <img src="assets/img/monty-python.jpg" alt="Monty Python comedy troupe" loading="lazy">
+      <figcaption><span>The troupe that named the language</span><span class="slot-file">monty-python.jpg</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- ═══════ 05 anatomy ═══════ -->
+  <section class="slide slide--paper" data-title="Anatomy of a line" data-time="13:00 – 18:00">
+    <header class="slide__head">
+      <span class="idx">03</span>
+      <h2>Anatomy of your<span class="br"></span>first line.</h2>
+    </header>
+    <div class="anatomy">
+      <div class="anatomy__code">
+        <p class="label">Type this, exactly</p>
+        <pre class="code code--xl"><code><span class="tok fn" data-part="1">print</span><span class="tok" data-part="2">(</span><span class="tok" data-part="4">"</span><span class="tok str" data-part="3">Hello, I am learning Python</span><span class="tok" data-part="4">"</span><span class="tok" data-part="2">)</span></code></pre>
+        <p class="label" style="margin-top:1rem;display:block">Hover a line below to light up the code</p>
+      </div>
+      <ol class="anatomy__list" data-rise>
+        <li class="anatomy__item" data-part="1">
+          <span class="anatomy__n">1</span>
+          <div><h4>print</h4><p>A <strong>function</strong>: a named job the computer already knows how
+            to do. This one puts text on the screen.</p></div>
+        </li>
+        <li class="anatomy__item" data-part="3">
+          <span class="anatomy__n">2</span>
+          <div><h4>the words inside</h4><p>Text wrapped in quotes is a <strong>string</strong>. The quotes
+            tell Python “these are words to show, not instructions to run”.</p></div>
+        </li>
+        <li class="anatomy__item" data-part="2">
+          <span class="anatomy__n">3</span>
+          <div><h4>( )</h4><p>Brackets carry <em>what you are handing to the job</em>. They always come in
+            pairs — a missing one is the number-one first-day error.</p></div>
+        </li>
+        <li class="anatomy__item" data-part="4">
+          <span class="anatomy__n">4</span>
+          <div><h4>" "</h4><p>Both quotes must match. One single and one double will make Python complain
+            in a way that takes a week to get used to.</p></div>
+        </li>
+      </ol>
+    </div>
+    <p class="foot-line" data-rise>The output is the text <em>without</em> the quotes. Quotes are wrapping paper, not the present.</p>
+  </section>
+
+  <!-- ═══════ 06 variables ═══════ -->
+  <section class="slide slide--paper" data-title="Variables" data-time="18:00 – 23:00">
+    <header class="slide__head">
+      <span class="idx">04</span>
+      <h2>Variables are<span class="br"></span>labelled boxes.</h2>
+    </header>
+    <div class="split">
+      <div>
+        <p class="body-lg" data-rise>A <strong>variable</strong> is a name you invent, stuck onto a value,
+          so you can reuse that value later without retyping it.</p>
+        <pre class="code" data-rise><code><span class="kw">name</span> = <span class="s">"Amaka"</span>
+<span class="kw">age</span>  = <span class="nu">12</span>
+<span class="fn">print</span>(<span class="kw">name</span>)
+<span class="fn">print</span>(<span class="s">"You are "</span> + <span class="kw">name</span> + <span class="s">", age "</span> + <span class="fn">str</span>(<span class="kw">age</span>))</code></pre>
+        <p class="body" data-rise>The <code class="inline">=</code> sign does <strong>not</strong> mean
+          “is equal to” here. It means <em>put the right-hand side into the box on the left</em>. Read it
+          as an arrow pointing left.</p>
+        <div class="callout" data-rise>
+          <h4 class="callout__h">Rules for box labels</h4>
+          <ul class="ticklist">
+            <li class="ok">Letters, numbers, underscores — <code class="inline">student_age</code></li>
+            <li class="ok">Must start with a letter — <code class="inline">score2</code> is fine</li>
+            <li class="no">No spaces — <code class="inline">student age</code></li>
+            <li class="no">Not a reserved word — <code class="inline">if</code>, <code class="inline">for</code>, <code class="inline">print</code></li>
+            <li class="no">Case counts — <code class="inline">Age</code> and <code class="inline">age</code> are two different boxes</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="split__side">
+        <div class="boxes" data-rise>
+          <div class="box"><span class="box__label">name</span><span class="box__val">"Amaka"</span></div>
+          <div class="box"><span class="box__label">age</span><span class="box__val">12</span></div>
+          <div class="box box--ghost"><span class="box__label">class</span><span class="box__val">1B</span></div>
+        </div>
+        <p class="foot-note" data-rise>Change what is in the box, keep the label. That is the entire
+          reason variables exist — and why one <code class="inline">fare = 12.5</code> at the top of a
+          file can update a hundred lines below it.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════ 07 types ═══════ -->
+  <section class="slide slide--ink" data-title="Four types" data-time="23:00 – 26:00">
+    <header class="slide__head">
+      <span class="idx">05</span>
+      <h2>Four kinds of thing<span class="br"></span>you can store.</h2>
+    </header>
+    <div class="types" data-rise>
+      <div class="type">
+        <span class="type__key">str</span>
+        <h3>String</h3>
+        <p class="type__eg"><code>"Form 1"</code></p>
+        <p>Words and text. Always inside quotes.</p>
+      </div>
+      <div class="type">
+        <span class="type__key">int</span>
+        <h3>Integer</h3>
+        <p class="type__eg"><code>12</code></p>
+        <p>Whole numbers. No decimal point, ever.</p>
+      </div>
+      <div class="type">
+        <span class="type__key">float</span>
+        <h3>Float</h3>
+        <p class="type__eg"><code>3.75</code></p>
+        <p>Numbers with a decimal point. Money, scores, distances.</p>
+      </div>
+      <div class="type">
+        <span class="type__key">bool</span>
+        <h3>Boolean</h3>
+        <p class="type__eg"><code>True</code></p>
+        <p>Yes or no. Only two possible values in the whole type.</p>
+      </div>
+    </div>
+    <div class="ask" data-rise>
+      <p class="ask__q">Hold on — what type is <code>"12"</code>?</p>
+      <button class="reveal" data-reveal>
+        <span class="reveal__front">Decide, then check</span>
+        <span class="reveal__back">A <strong>string</strong>. Quotes win. Inside quotes, everything is
+          text: <code>12</code> is an int you can add to, <code>"12"</code> is a str you cannot —
+          which is exactly the error you will hit on slide 10.</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════ 08 where it is used ═══════ -->
+  <section class="slide slide--paper" data-title="Where Python is used" data-time="26:00 – 31:00">
+    <header class="slide__head">
+      <span class="idx">06</span>
+      <h2>Where Python<span class="br"></span>actually lives.</h2>
+    </header>
+    <div class="split split--wide-side">
+      <div>
+        <p class="body-lg" data-rise>Not one app. A thousand quiet places behind things you already use
+          every day — and things you use without noticing.</p>
+        <div class="tagwall" data-rise>
+          <span class="tag tag--lg">Instagram<span class="tag__sub">backend · Django</span></span>
+          <span class="tag tag--lg">Spotify<span class="tag__sub">recommendations</span></span>
+          <span class="tag">Netflix<span class="tag__sub">artwork &amp; streaming</span></span>
+          <span class="tag">Reddit<span class="tag__sub">the whole site</span></span>
+          <span class="tag">Dropbox<span class="tag__sub">desktop app</span></span>
+          <span class="tag">Google<span class="tag__sub">search ranking</span></span>
+          <span class="tag tag--accent">NASA<span class="tag__sub">orbits &amp; telescopes</span></span>
+          <span class="tag tag--accent">Disney<span class="tag__sub">animation pipeline</span></span>
+          <span class="tag tag--accent">AI tools<span class="tag__sub">the language of machine learning</span></span>
+          <span class="tag">Blender<span class="tag__sub">3D scripting</span></span>
+          <span class="tag">Weather<span class="tag__sub">forecast models</span></span>
+          <span class="tag">Hospitals<span class="tag__sub">scan analysis</span></span>
+          <span class="tag">Raspberry Pi<span class="tag__sub">robots &amp; sensors</span></span>
+          <span class="tag">SpaceX<span class="tag__sub">test data</span></span>
+        </div>
+        <p class="foot-note" data-rise>Notice what is <em>not</em> here: the screen of your phone, the
+          graphics in a game, the firmware in a microwave. Python rarely sits at the front. It runs the
+          machinery behind.</p>
+      </div>
+      <aside class="split__side">
+        <figure class="shot" style="aspect-ratio:16/10" data-slot="python-in-the-wild.jpg" data-rise>
+          <img src="assets/img/python-in-the-wild.jpg" alt="Where Python runs in everyday life" loading="lazy">
+          <figcaption><span>Behind the scenes</span><span class="slot-file">python-in-the-wild.jpg</span></figcaption>
+        </figure>
+        <div class="domain-list" data-rise>
+          <div class="domain"><span class="domain__n">A</span><h4>Data &amp; prediction</h4><p>“Of these 4,000 films, which will this person watch next?” Python answers that at scale.</p></div>
+          <div class="domain"><span class="domain__n">B</span><h4>Web backends</h4><p>When you press Sign in, Python checks your password and builds the page you get.</p></div>
+          <div class="domain"><span class="domain__n">C</span><h4>Science</h4><p>Genomes, galaxy images, earthquake readings — the boring maths part is Python.</p></div>
+          <div class="domain"><span class="domain__n">D</span><h4>Small superpowers</h4><p>Rename 900 photos. Read 200 spreadsheets. Anything you would rather not do by hand.</p></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════ 09 three real things ═══════ -->
+  <section class="slide slide--ink" data-title="Three real examples" data-time="31:00 – 36:00">
+    <header class="slide__head">
+      <span class="idx">07</span>
+      <h2>Three real things,<span class="br"></span>each under four lines.</h2>
+    </header>
+    <div class="stack">
+      <article class="stack__item" data-rise>
+        <div class="stack__txt">
+          <p class="label label--light">Ask, then answer</p>
+          <h3>Your first conversation</h3>
+          <p class="muted-light"><code class="inline">input()</code> pauses and waits for the person
+            typing. Python then uses what they wrote. Nothing else today needs that much.</p>
+        </div>
+        <pre class="code code--inkbg"><code><span class="kw">name</span> = <span class="fn">input</span>(<span class="s">"What is your name? "</span>)
+<span class="fn">print</span>(<span class="s">"Nice to meet you, "</span> + <span class="kw">name</span>)</code></pre>
+      </article>
+
+      <article class="stack__item" data-rise>
+        <div class="stack__txt">
+          <p class="label label--light">Stop doing maths by hand</p>
+          <h3>Mark a test out of 40</h3>
+          <p class="muted-light">A percentage, computed instantly, rounded to one decimal place. This
+            kind of small, useful, dull task is what people wrote Python for.</p>
+        </div>
+        <pre class="code code--inkbg"><code><span class="kw">marks</span> = <span class="nu">34</span>
+<span class="kw">total</span> = <span class="nu">40</span>
+<span class="fn">print</span>(<span class="fn">round</span>(<span class="kw">marks</span> / <span class="kw">total</span> * <span class="nu">100</span>, <span class="nu">1</span>), <span class="s">"% good"</span>)
+<span class="c"># 85.0 % good</span></code></pre>
+      </article>
+
+      <article class="stack__item" data-rise>
+        <div class="stack__txt">
+          <p class="label label--light">Repeat without repeating yourself</p>
+          <h3>Read out the class register</h3>
+          <p class="muted-light">A <code class="inline">for</code> loop hands you each name in turn.
+            Next lesson is these two properly — today, just recognise the shape of one.</p>
+        </div>
+        <pre class="code code--inkbg"><code><span class="kw">classmates</span> = [<span class="s">"Ada"</span>, <span class="s">"Kofi"</span>, <span class="s">"Mei"</span>]
+<span class="kw">for</span> person <span class="kw">in</span> <span class="kw">classmates</span>:
+    <span class="fn">print</span>(<span class="s">"Welcome, "</span> + person)</code></pre>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════ 10 errors ═══════ -->
+  <section class="slide slide--paper" data-title="Errors" data-time="36:00 – 40:00">
+    <header class="slide__head">
+      <span class="idx">08</span>
+      <h2>Errors are not<span class="br"></span>humiliation.</h2>
+    </header>
+    <div class="split">
+      <div>
+        <p class="body-lg" data-rise>Working programmers hit errors every single day. An error message
+          is Python trying to <em>help</em>: it names the file, the line number, and what it could not
+          understand. Three you will meet tomorrow:</p>
+        <div class="errlist" data-rise>
+          <div class="err">
+            <pre class="code code--sm"><code><span class="fn">print</span>(<span class="s">"hi"</span></code></pre>
+            <p class="err__msg">SyntaxError: unexpected EOF while parsing</p>
+            <p class="err__fix">Missing closing bracket. Count your pairs, left to right.</p>
+          </div>
+          <div class="err">
+            <pre class="code code--sm"><code><span class="fn">print</span>(<span class="kw">message</span>)</code></pre>
+            <p class="err__msg">NameError: name 'message' is not defined</p>
+            <p class="err__fix">You never created that box — or you spelled it differently. Check case.</p>
+          </div>
+          <div class="err">
+            <pre class="code code--sm"><code><span class="fn">print</span>(<span class="s">"3"</span> + <span class="nu">3</span>)</code></pre>
+            <p class="err__msg">TypeError: can only concatenate str to str</p>
+            <p class="err__fix">Text and numbers are different species. Convert first: <code class="inline">str(3)</code>.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="split__side">
+        <div class="callout callout--ink" data-rise>
+          <h4 class="callout__h">How to read an error</h4>
+          <ol class="numlist">
+            <li>Go to the <strong>last line</strong>. That names the error.</li>
+            <li>Find the <strong>line number</strong> mentioned above it.</li>
+            <li>Fix <strong>one thing</strong>. Run again.</li>
+            <li>Still stuck? Read your code <strong>out loud</strong>, one character at a time.</li>
+          </ol>
+        </div>
+        <p class="foot-note" data-rise>“It doesn't work” is not a question. “Line 3 gives me a NameError”
+          is. Learn to say the second one — that sentence is the actual skill.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════ 11 live demo ═══════ -->
+  <section class="slide slide--ink slide--centre" data-title="Live demo" data-time="40:00 – 48:00">
+    <p class="eyebrow eyebrow--light" data-rise>Teacher drives, class watches — then swaps</p>
+    <h2 class="demo__h" data-rise>Now we type it<span class="br"></span>together.</h2>
+    <ol class="demo__steps" data-rise>
+      <li><span>Open a shell</span><p>Terminal, or <code class="inline">python.org/shell</code> in a browser tab — no install needed.</p></li>
+      <li><span>Type python3</span><p>The three angle brackets <code class="inline">&gt;&gt;&gt;</code> mean Python is listening to you.</p></li>
+      <li><span>Break it on purpose</span><p>Type <code class="inline">print("hello"</code>. Read the error out together. Then fix it.</p></li>
+      <li><span>Make it useful</span><p>Your name, your age, your last test mark — in four lines.</p></li>
+    </ol>
+    <p class="demo__note" data-rise>Every step is already on the slides above. Nothing new here. That is the point.</p>
+  </section>
+
+  <!-- ═══════ 12 tasks ═══════ -->
+  <section class="slide slide--paper" data-title="Your turn" data-time="48:00 – 60:00">
+    <header class="slide__head">
+      <span class="idx">09</span>
+      <h2>Your turn.<span class="br"></span>Twelve minutes.</h2>
+    </header>
+    <div class="tasks">
+      <article class="task" data-rise>
+        <p class="task__level">Must do</p>
+        <h3>Introduction card</h3>
+        <p>Two variables and two <code class="inline">print</code> lines that produce exactly this:</p>
+        <pre class="code code--sm code--out"><code>My name is ___ .
+I am ___ years old, Form 1.</code></pre>
+        <p class="task__win">Done when your real name appears, first run, no errors.</p>
+      </article>
+      <article class="task" data-rise>
+        <p class="task__level">Should do</p>
+        <h3>Ticket machine</h3>
+        <p>Store one fare in a variable. Print the price of 3 rides and of 7 rides — computed, never typed out.</p>
+        <pre class="code code--sm"><code>fare = <span class="nu">12.5</span>
+<span class="fn">print</span>(fare * <span class="nu">3</span>)  <span class="c"># 37.5</span></code></pre>
+        <p class="task__win">Bonus: change <code class="inline">fare</code> once, rerun, watch both answers move.</p>
+      </article>
+      <article class="task task--stretch" data-rise>
+        <p class="task__level">Stretch</p>
+        <h3>Ask, then answer</h3>
+        <p>Use <code class="inline">input()</code> to ask for a birth year, then print how old that person
+          turns in 2027. One line of maths.</p>
+        <p class="task__win">Extra stretch: wrap the input in <code class="inline">int()</code>. Then find
+          out <em>why</em> you had to.</p>
+      </article>
+    </div>
+    <p class="foot-line" data-rise>Finished early? Help one neighbour. Explaining it out loud is how you find out whether you actually understand it.</p>
+  </section>
+
+  <!-- ═══════ 13 recap ═══════ -->
+  <section class="slide slide--paper slide--recap" data-title="Recap" data-time="60:00 – 63:00">
+    <header class="slide__head">
+      <span class="idx">10</span>
+      <h2>Five things<span class="br"></span>to walk out with.</h2>
+    </header>
+    <ol class="recap" data-rise>
+      <li><span class="recap__n">01</span><p>A program is instructions so precise that guessing is unnecessary.</p></li>
+      <li><span class="recap__n">02</span><p>Python is a language built to be <em>read</em>. 1991, Guido, and a comedy show.</p></li>
+      <li><span class="recap__n">03</span><p><code class="inline">print()</code> shows things. Strings need quotes. Brackets come in pairs.</p></li>
+      <li><span class="recap__n">04</span><p>A variable is a labelled box, and <code class="inline">=</code> means “put into”.</p></li>
+      <li><span class="recap__n">05</span><p>Errors are information, not judgement. Read the last line first.</p></li>
+    </ol>
+    <aside class="recap__next" data-rise>
+      <h3>Next lesson</h3>
+      <p>Decisions. We teach Python to choose — <code class="inline">if marks &gt;= 50:</code> — then loops,
+        so it does the boring work instead of you.</p>
+      <p class="recap__hw">Optional homework: install Python from <strong>python.org</strong> and make one
+        line print your own name on your own machine.</p>
+    </aside>
+  </section>
+
+  <!-- ═══════ 14 close ═══════ -->
+  <section class="slide slide--ink slide--centre" data-title="Close" data-time="63:00 – 65:00">
+    <p class="closing__mark" data-rise>&gt;&gt;&gt;</p>
+    <h2 class="closing__h" data-rise>Go break something<span class="caret caret--lg"></span></h2>
+    <p class="body body--centre muted-light" data-rise style="max-width:52ch">Python is free, it is on every
+      school computer, and you can start typing it in a browser tab right now — no installation, nothing to buy.</p>
+    <div class="closing__refs" data-rise>
+      <a class="ref" href="https://www.python.org/shell/" target="_blank" rel="noopener">Type Python in the browser ↗</a>
+      <a class="ref" href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener">The official tutorial ↗</a>
+      <a class="ref" href="https://www.python.org/downloads/" target="_blank" rel="noopener">Download Python ↗</a>
+    </div>
+  </section>
+
+</div>
+
+<!-- ═══════ chrome ═══════ -->
+<nav class="chrome" aria-label="Slide controls">
+  <button class="chrome__btn" id="prev" aria-label="Previous slide">←</button>
+  <span class="chrome__count"><b id="cur">1</b> / <span id="total">14</span></span>
+  <button class="chrome__btn" id="next" aria-label="Next slide">→</button>
+  <span class="chrome__title" id="slideTitle">Cover</span>
+  <button class="chrome__btn chrome__btn--text" id="btnNotes" style="margin-left:auto">Notes</button>
+  <button class="chrome__btn chrome__btn--text" id="btnFull">Full screen</button>
+</nav>
+<div class="progress" aria-hidden="true"><span class="progress__bar" id="bar"></span></div>
+<div class="dots" id="dots" role="tablist" aria-label="Jump to slide"></div>
+
+<aside class="notes" id="notes" aria-label="Speaker notes">
+  <h2 class="notes__h">Speaker notes</h2>
+  <p class="notes__hint"><kbd>N</kbd> to toggle · <kbd>Esc</kbd> to close. On-screen only — print the page for a paper copy.</p>
+  <div class="notes__body" id="notesBody"></div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ───── notes for the teacher ───── */
+  var NOTES = [
+    ["Cold open","Do not introduce yourself first. Put the terminal on screen, type the one line, run it. Then talk.",
+      ["Ask: “What did I just do?” Let them say “told the computer to talk”. That is the lesson in one sentence.",
+       "Set the rule early: typing beats watching. Anyone who can, follows along in the shell."]],
+    ["Program = instructions","Run the whiteboard game for real — it costs 60 seconds and it is the thing they remember.",
+      ["Deliberately leave a step out (“I didn't say to pick up the marker”) and let the class catch it.",
+       "Key line: the computer is not stupid, it is obedient. Obedience without judgement."]],
+    ["What is Python","Show the Java block first and let them groan. That reaction is the point.",
+      ["Ask which one they would rather read at 11pm with no sleep. Python, every time.",
+       "Pause on Guido — one person made this, as a holiday project. Beginners think languages were issued by a government."]],
+    ["Why the snake name","Two minutes, high energy, gets a laugh. Use it to reset attention.",
+      ["Ask beforehand who has heard of Monty Python. Usually three hands. Show a 10-second clip if the class is flagging."]],
+    ["Anatomy of a line","This is the slide they copy into their notebook. Slow down here.",
+      ["Type it live rather than pasting. Make one mistake on purpose and fix it in front of them.",
+       "Walk the whole class through the hover interaction — it is a memory hook, not decoration."]],
+    ["Variables","The arrow-reading of = is the single most useful thing you can say today.",
+      ["Write name = \"Amaka\" then change it to another student's name. Ask what happens to every line below.",
+       "Get them to invent a variable name, then challenge whether it breaks a rule."]],
+    ["Four types","Short one. Use the reveal button as a whole-class vote — hands up for str, int, float.",
+      ["The \"12\" vs 12 trap causes almost every next-lesson error. Plant it deliberately now."]],
+    ["Where it is used","Do not read the tags. Ask which ones they use today and start there.",
+      ["Strongest hooks for Form 1: Spotify, Instagram, AI tools, Blender, robots.",
+       "Say honestly what Python does NOT do — phone screens, game graphics, microwaves. Precision builds trust."]],
+    ["Three examples","Read the first one aloud word for word. Then let one student dictate the second to you.",
+      ["The loop is preview only. Say so, or a few students will panic about the square brackets."]],
+    ["Errors","The most important slide emotionally. Normalise failure loudly and personally.",
+      ["Tell them about a real error you made this week. They will believe you and relax.",
+       "Drill the sentence: “line three gives me a ___Error”. Make them say it to a partner."]],
+    ["Live demo","Move to the real interpreter. Stay on this slide as background if you like the timing shown.",
+      ["Break something first. Fix it calmly. Do not hurry — the hurry is what scares them."]],
+    ["Your turn","Set a visible timer for 12 minutes. Circulate. Do not touch their keyboards.",
+      ["The stretch task is for the two students who finish in three minutes. Give it early, privately.",
+       "Collect one good error from the room and show it to everyone as the closing example."]],
+    ["Recap","Ask them to state the five before you reveal them. They will half-remember three.",
+      ["Homework is deliberately one line only. The goal tonight is install and run, not write."]],
+    ["Close","End on the phrase, not the links. Let them leave typing.",
+      ["Book the next lesson's first five minutes for their broken code — errors from home, fixed together."]]
+  ];
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var deck = document.getElementById('deck');
+  var bar = document.getElementById('bar');
+  var cur = document.getElementById('cur');
+  var total = document.getElementById('total');
+  var titleEl = document.getElementById('slideTitle');
+  var dots = document.getElementById('dots');
+  var notes = document.getElementById('notes');
+  var notesBody = document.getElementById('notesBody');
+  var i = 0;
+
+  /* ───── build dots ───── */
+  total.textContent = slides.length;
+  slides.forEach(function(s, n){
+    var b = document.createElement('button');
+    b.setAttribute('role','tab');
+    b.setAttribute('aria-label', (s.dataset.title || 'Slide ' + (n+1)));
+    b.title = (n+1) + ' · ' + (s.dataset.title || '');
+    b.addEventListener('click', function(){ go(n); });
+    dots.appendChild(b);
+  });
+
+  /* ───── stagger the entrances ───── */
+  slides.forEach(function(s){
+    var kids = s.querySelectorAll('[data-rise]');
+    for (var k = 0; k < kids.length; k++){
+      kids[k].style.setProperty('--d', (0.12 + k * 0.085).toFixed(3) + 's');
+    }
+  });
+
+  /* ───── ticker ───── */
+  var row = document.getElementById('tickerRow');
+  if (row){
+    var words = ['Instagram','Spotify','NASA','Netflix','Blender','Reddit','Dropbox','AI research',
+                 'weather models','robotics','medical imaging','Google','Disney','space probes','your school timetable'];
+    var frag = '';
+    for (var pass = 0; pass < 2; pass++){
+      for (var w = 0; w < words.length; w++){
+        frag += '<span><b>' + words[w] + '</b> · runs on python</span>';
+      }
+    }
+    row.innerHTML = frag;
+  }
+
+  /* ───── clock, because a terminal has one ───── */
+  var clock = document.getElementById('clock');
+  function tick(){
+    if (!clock) return;
+    var d = new Date();
+    clock.textContent = String(d.getHours()).padStart(2,'0') + ':' +
+                        String(d.getMinutes()).padStart(2,'0') + ':' +
+                        String(d.getSeconds()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ───── image slots: dashed placeholder when the file is not there yet ───── */
+  document.querySelectorAll('.shot').forEach(function(fig){
+    var img = fig.querySelector('img');
+    if (!img) return;
+    function missing(){ fig.classList.add('is-missing'); }
+    img.addEventListener('error', missing);
+    if (img.complete && img.naturalWidth === 0) missing();
+  });
+
+  /* ───── anatomy hover lights the code ───── */
+  document.querySelectorAll('.anatomy__item').forEach(function(item){
+    var part = item.dataset.part;
+    function on(){
+      document.querySelectorAll('.tok[data-part="' + part + '"]').forEach(function(t){ t.classList.add('is-lit'); });
+      item.classList.add('is-on');
+    }
+    function off(){
+      document.querySelectorAll('.tok.is-lit').forEach(function(t){ t.classList.remove('is-lit'); });
+      item.classList.remove('is-on');
+    }
+    item.addEventListener('mouseenter', on);
+    item.addEventListener('mouseleave', off);
+  });
+
+  /* ───── reveal buttons ───── */
+  document.querySelectorAll('[data-reveal]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', btn.classList.contains('is-open'));
+    });
+  });
+
+  /* ───── notes ───── */
+  function renderNotes(n){
+    var d = NOTES[n];
+    var t = slides[n].dataset.time || '';
+    var html = '';
+    if (d){
+      html = '<span class="time">' + t + '</span><h4>' + d[0] + '</h4><p>' + d[1] + '</p>';
+      if (d[2] && d[2].length){
+        html += '<ul>' + d[2].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
+      }
+    } else {
+      html = '<span class="time">' + t + '</span><h4>' + (slides[n].dataset.title || '') + '</h4>';
+    }
+    notesBody.innerHTML = html;
+  }
+  function toggleNotes(force){
+    var open = typeof force === 'boolean' ? force : !notes.classList.contains('is-open');
+    notes.classList.toggle('is-open', open);
+    notes.hidden = false;
+    document.getElementById('btnNotes').style.color = open ? 'var(--yellow)' : '';
+  }
+  document.getElementById('btnNotes').addEventListener('click', function(){ toggleNotes(); });
+
+  /* ───── navigation ───── */
+  function go(n){
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === i && slides[n].classList.contains('is-active')) return;
+    slides[i].classList.remove('is-active');
+    i = n;
+    slides[i].classList.add('is-active');
+    slides[i].scrollTop = 0;
+    cur.textContent = i + 1;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    titleEl.textContent = slides[i].dataset.title || '';
+    Array.prototype.forEach.call(dots.children, function(d, k){
+      d.classList.toggle('is-on', k === i);
+      d.setAttribute('aria-selected', k === i);
+    });
+    renderNotes(i);
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function next(){ go(i + 1); }
+  function prev(){ go(i - 1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown'){ e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp'){ e.preventDefault(); prev(); }
+    else if (k === 'Home'){ go(0); }
+    else if (k === 'End'){ go(slides.length - 1); }
+    else if (k === 'f' || k === 'F'){
+      if (!document.fullscreenElement){ document.documentElement.requestFullscreen(); }
+      else { document.exitFullscreen(); }
+    }
+    else if (k === 'n' || k === 'N'){ toggleNotes(); }
+    else if (k === 'Escape'){ toggleNotes(false); }
+    else if (/^[0-9]$/.test(k)){ go(k === '0' ? 9 : parseInt(k, 10) - 1); }
+  });
+
+  document.getElementById('btnFull').addEventListener('click', function(){
+    if (!document.fullscreenElement){ document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen(); }
+  });
+
+  /* click the right third to advance, left third to go back */
+  deck.addEventListener('click', function(e){
+    if (e.target.closest('a,button,.anatomy__item,.callout,.boxes,.recipe,.tag')) return;
+    var x = e.clientX / window.innerWidth;
+    if (x > 0.72) next();
+    else if (x < 0.12) prev();
+  });
+
+  /* swipe */
+  var tx = null;
+  deck.addEventListener('touchstart', function(e){ tx = e.changedTouches[0].clientX; }, {passive:true});
+  deck.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 60) (dx < 0 ? next : prev)();
+    tx = null;
+  }, {passive:true});
+
+  /* wheel, throttled — presenters love a scroll wheel */
+  var wheelLock = 0;
+  window.addEventListener('wheel', function(e){
+    var s = slides[i];
+    if (s.scrollHeight > s.clientHeight + 4){
+      var atTop = s.scrollTop <= 0;
+      var atBottom = s.scrollTop + s.clientHeight >= s.scrollHeight - 2;
+      if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
+    }
+    var now = Date.now();
+    if (now - wheelLock < 620) return;
+    if (Math.abs(e.deltaY) < 12) return;
+    wheelLock = now;
+    (e.deltaY > 0 ? next : prev)();
+  }, {passive:true});
+
+  var h = parseInt((location.hash || '').replace('#',''), 10);
+  go(!isNaN(h) && h >= 1 && h <= slides.length ? h - 1 : 0);
+})();
+</script>
+</body>
+</html>
